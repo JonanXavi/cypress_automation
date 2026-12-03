@@ -5,7 +5,7 @@ import { generateBookingData } from '../../utils/testdata';
 
 describe('Booking API | Reservation management', () => {
     let authToken;
-    let createdBookingId;
+    let createdBookingId = undefined;
 
     beforeEach(() => {
         allure.owner('Jonathan Fernández');
@@ -22,7 +22,6 @@ describe('Booking API | Reservation management', () => {
         if (!Number.isSafeInteger(createdBookingId)) return;
 
         const url = `/booking/${createdBookingId}`;
-        createdBookingId = undefined;
 
         cy.request({
             method: 'DELETE',
@@ -31,14 +30,14 @@ describe('Booking API | Reservation management', () => {
                 Cookie: `token=${authToken}`,
             },
             failOnStatusCode: false,
-        });
-
-        cy.request({
-            method: 'GET',
-            url,
-            failOnStatusCode: false,
-        }).then((response) => {
-            expect(response.status).to.eq(404);
+        }).then(() => {
+            cy.request({
+                method: 'GET',
+                url,
+                failOnStatusCode: false,
+            }).then((response) => {
+                expect(response.status).to.eq(404);
+            });
         });
     });
 
