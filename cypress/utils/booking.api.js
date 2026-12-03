@@ -53,3 +53,14 @@ export function updateBooking(bookingId, originalBooking, authToken) {
 export function getBooking(bookingId) {
     return cy.api({ method: 'GET', url: `/booking/${bookingId}`, failOnStatusCode: false });
 }
+
+export function deleteBooking(bookingId, authToken) {
+    return cy.request({
+        method: 'DELETE',
+        url: `/booking/${bookingId}`,
+        headers: {
+            Cookie: `token=${authToken}`,
+        },
+        failOnStatusCode: false,
+    });
+}

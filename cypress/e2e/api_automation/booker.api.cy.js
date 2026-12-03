@@ -1,7 +1,7 @@
 /// <reference types="Cypress" />
 import * as allure from 'allure-js-commons';
 import { getAuthToken } from '../../utils/auth.api';
-import { createBooking, getBooking, updateBooking } from '../../utils/booking.api';
+import { createBooking, deleteBooking, getBooking, updateBooking } from '../../utils/booking.api';
 
 describe('Booking API | Reservation management', () => {
     let authToken;
@@ -21,20 +21,13 @@ describe('Booking API | Reservation management', () => {
     afterEach(() => {
         if (!Number.isSafeInteger(createdBookingId)) return;
 
-        const url = `/booking/${createdBookingId}`;
+        const bookingId = createdBookingId;
         createdBookingId = undefined;
 
-        cy.request({
-            method: 'DELETE',
-            url,
-            headers: {
-                Cookie: `token=${authToken}`,
-            },
-            failOnStatusCode: false,
-        }).then(() => {
+        deleteBooking(bookingId, authToken).then(() => {
             cy.request({
                 method: 'GET',
-                url,
+                url: `/booking/${bookingId}`,
                 failOnStatusCode: false,
             }).then((response) => {
                 expect(response.status).to.eq(404);
@@ -77,16 +70,19 @@ describe('Booking API | Reservation management', () => {
     });
 
     it('[DELETE] Deletes an existing reservation', () => {
-        cy.api({
-            method: 'DELETE',
-            url: '/booking/1',
-            headers: {
-                Cookie: `token=${authToken}`,
-            },
-            failOnStatusCode: false,
-        }).then((response) => {
-            expect(response.status).to.eq(201);
-            expect(response.statusText).to.eq('Created');
+        createBooking().then(({ bookingId }) => {
+            createdBookingId = bookingId;
+            expect(Number.isSafeInteger(bookingId)).to.eq(true);
+
+            deleteBooking(bookingId, authToken).then((response) => {
+                expect(response.status).to.eq(201);
+                expect(response.statusText).to.eq('Created');
+
+                getBooking(bookingId).then((deletedBooking) => {
+                    expect(deletedBooking.status).to.eq(404);
+                    createdBookingId = undefined;
+                });
+            });
         });
     });
 });
