@@ -34,3 +34,9 @@ pnpm-debug.log*
 
 # Coverage
 coverage/
+
+#Codex
+.codex
+analisis.md
+backlog.md
+plan.md

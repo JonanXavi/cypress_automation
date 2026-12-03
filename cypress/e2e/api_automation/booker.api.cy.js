@@ -1,10 +1,11 @@
 /// <reference types="Cypress" />
 import * as allure from 'allure-js-commons';
 import { getAuthToken } from '../../utils/auth.api';
-import { generateBookingData } from '../../utils/testdata';
+import { createBooking, deleteBooking, getBooking, updateBooking } from '../../utils/booking.api';
 
 describe('Booking API | Reservation management', () => {
     let authToken;
+    let createdBookingId;
 
     beforeEach(() => {
         allure.owner('Jonathan Fernández');
@@ -17,6 +18,23 @@ describe('Booking API | Reservation management', () => {
         });
     });
 
+    afterEach(() => {
+        if (!Number.isSafeInteger(createdBookingId)) return;
+
+        const bookingId = createdBookingId;
+        createdBookingId = undefined;
+
+        deleteBooking(bookingId, authToken).then(() => {
+            cy.request({
+                method: 'GET',
+                url: `/booking/${bookingId}`,
+                failOnStatusCode: false,
+            }).then((response) => {
+                expect(response.status).to.eq(404);
+            });
+        });
+    });
+
     it('[GET] Returns the list of existing reservations', () => {
         cy.api('/booking').then((response) => {
             expect(response.status).to.eq(200);
@@ -26,72 +44,45 @@ describe('Booking API | Reservation management', () => {
     });
 
     it('[POST] Creates a new reservation successfully', () => {
-        const bookingData = generateBookingData();
-
-        cy.api({
-            method: 'POST',
-            url: '/booking',
-            body: {
-                firstname: bookingData.firstName,
-                lastname: bookingData.lastName,
-                totalprice: bookingData.totalPrice,
-                depositpaid: bookingData.depositPaid,
-                bookingdates: {
-                    checkin: bookingData.bookingDates.checkin,
-                    checkout: bookingData.bookingDates.checkout,
-                },
-                additionalneeds: bookingData.additionalNeeds,
-            },
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        }).then((response) => {
+        createBooking().then(({ bookingId, body, response }) => {
+            createdBookingId = bookingId;
             expect(response.status).to.eq(200);
-            expect(response.body.booking).to.include({
-                firstname: bookingData.firstName,
-                lastname: bookingData.lastName,
-                totalprice: bookingData.totalPrice,
-                depositpaid: bookingData.depositPaid,
-            });
+            expect(bookingId).to.be.a('number');
+            expect(response.body.booking).to.deep.equal(body);
         });
     });
 
     it('[PATCH] Updates specific fields of an existing reservation', () => {
-        const bookingData = generateBookingData();
+        createBooking().then(({ bookingId, body }) => {
+            createdBookingId = bookingId;
+            expect(Number.isSafeInteger(bookingId)).to.eq(true);
 
-        cy.api({
-            method: 'PATCH',
-            url: '/booking/2',
-            body: {
-                firstname: bookingData.firstName,
-                lastname: bookingData.lastName,
-                additionalneeds: bookingData.additionalNeeds,
-            },
-            headers: {
-                'Content-Type': 'application/json',
-                Cookie: `token=${authToken}`,
-            },
-        }).then((response) => {
-            expect(response.status).to.eq(200);
-            expect(response.body).to.include({
-                firstname: bookingData.firstName,
-                lastname: bookingData.lastName,
-                additionalneeds: bookingData.additionalNeeds,
+            updateBooking(bookingId, body, authToken).then(({ response, changes, expectedBooking }) => {
+                expect(response.status).to.eq(200);
+                expect(response.body).to.include(changes);
+
+                getBooking(bookingId).then((updatedBooking) => {
+                    expect(updatedBooking.status).to.eq(200);
+                    expect(updatedBooking.body).to.deep.equal(expectedBooking);
+                });
             });
         });
     });
 
     it('[DELETE] Deletes an existing reservation', () => {
-        cy.api({
-            method: 'DELETE',
-            url: '/booking/1',
-            headers: {
-                Cookie: `token=${authToken}`,
-            },
-            failOnStatusCode: false,
-        }).then((response) => {
-            expect(response.status).to.eq(201);
-            expect(response.statusText).to.eq('Created');
+        createBooking().then(({ bookingId }) => {
+            createdBookingId = bookingId;
+            expect(Number.isSafeInteger(bookingId)).to.eq(true);
+
+            deleteBooking(bookingId, authToken).then((response) => {
+                expect(response.status).to.eq(201);
+                expect(response.statusText).to.eq('Created');
+
+                getBooking(bookingId).then((deletedBooking) => {
+                    expect(deletedBooking.status).to.eq(404);
+                    createdBookingId = undefined;
+                });
+            });
         });
     });
 });
