@@ -29,3 +29,27 @@ export function createBooking() {
             response,
         }));
 }
+
+export function updateBooking(bookingId, originalBooking, authToken) {
+    const changes = {
+        firstname: `${originalBooking.firstname} Updated`,
+        lastname: `${originalBooking.lastname} Updated`,
+        additionalneeds: `${originalBooking.additionalneeds} and Lunch`,
+    };
+
+    return cy
+        .api({
+            method: 'PATCH',
+            url: `/booking/${bookingId}`,
+            body: changes,
+            headers: {
+                'Content-Type': 'application/json',
+                Cookie: `token=${authToken}`,
+            },
+        })
+        .then((response) => ({ response, changes, expectedBooking: { ...originalBooking, ...changes } }));
+}
+
+export function getBooking(bookingId) {
+    return cy.api({ method: 'GET', url: `/booking/${bookingId}`, failOnStatusCode: false });
+}

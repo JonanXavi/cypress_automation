@@ -1,8 +1,7 @@
 /// <reference types="Cypress" />
 import * as allure from 'allure-js-commons';
 import { getAuthToken } from '../../utils/auth.api';
-import { createBooking } from '../../utils/booking.api';
-import { generateBookingData } from '../../utils/testdata';
+import { createBooking, getBooking, updateBooking } from '../../utils/booking.api';
 
 describe('Booking API | Reservation management', () => {
     let authToken;
@@ -61,26 +60,18 @@ describe('Booking API | Reservation management', () => {
     });
 
     it('[PATCH] Updates specific fields of an existing reservation', () => {
-        const bookingData = generateBookingData();
+        createBooking().then(({ bookingId, body }) => {
+            createdBookingId = bookingId;
+            expect(Number.isSafeInteger(bookingId)).to.eq(true);
 
-        cy.api({
-            method: 'PATCH',
-            url: '/booking/2',
-            body: {
-                firstname: bookingData.firstName,
-                lastname: bookingData.lastName,
-                additionalneeds: bookingData.additionalNeeds,
-            },
-            headers: {
-                'Content-Type': 'application/json',
-                Cookie: `token=${authToken}`,
-            },
-        }).then((response) => {
-            expect(response.status).to.eq(200);
-            expect(response.body).to.include({
-                firstname: bookingData.firstName,
-                lastname: bookingData.lastName,
-                additionalneeds: bookingData.additionalNeeds,
+            updateBooking(bookingId, body, authToken).then(({ response, changes, expectedBooking }) => {
+                expect(response.status).to.eq(200);
+                expect(response.body).to.include(changes);
+
+                getBooking(bookingId).then((updatedBooking) => {
+                    expect(updatedBooking.status).to.eq(200);
+                    expect(updatedBooking.body).to.deep.equal(expectedBooking);
+                });
             });
         });
     });
