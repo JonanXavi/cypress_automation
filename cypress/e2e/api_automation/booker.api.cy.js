@@ -5,6 +5,7 @@ import { generateBookingData } from '../../utils/testdata';
 
 describe('Booking API | Reservation management', () => {
     let authToken;
+    let createdBookingId;
 
     beforeEach(() => {
         allure.owner('Jonathan Fernández');
@@ -26,33 +27,32 @@ describe('Booking API | Reservation management', () => {
     });
 
     it('[POST] Creates a new reservation successfully', () => {
+        createdBookingId = undefined;
         const bookingData = generateBookingData();
+        const body = {
+            firstname: bookingData.firstName,
+            lastname: bookingData.lastName,
+            totalprice: bookingData.totalPrice,
+            depositpaid: bookingData.depositPaid,
+            bookingdates: {
+                checkin: bookingData.bookingDates.checkin,
+                checkout: bookingData.bookingDates.checkout,
+            },
+            additionalneeds: bookingData.additionalNeeds,
+        };
 
         cy.api({
             method: 'POST',
             url: '/booking',
-            body: {
-                firstname: bookingData.firstName,
-                lastname: bookingData.lastName,
-                totalprice: bookingData.totalPrice,
-                depositpaid: bookingData.depositPaid,
-                bookingdates: {
-                    checkin: bookingData.bookingDates.checkin,
-                    checkout: bookingData.bookingDates.checkout,
-                },
-                additionalneeds: bookingData.additionalNeeds,
-            },
+            body,
             headers: {
                 'Content-Type': 'application/json',
             },
         }).then((response) => {
+            createdBookingId = response.body?.bookingid;
             expect(response.status).to.eq(200);
-            expect(response.body.booking).to.include({
-                firstname: bookingData.firstName,
-                lastname: bookingData.lastName,
-                totalprice: bookingData.totalPrice,
-                depositpaid: bookingData.depositPaid,
-            });
+            expect(createdBookingId).to.be.a('number');
+            expect(response.body.booking).to.deep.equal(body);
         });
     });
 
