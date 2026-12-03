@@ -18,6 +18,30 @@ describe('Booking API | Reservation management', () => {
         });
     });
 
+    afterEach(() => {
+        if (!Number.isSafeInteger(createdBookingId)) return;
+
+        const url = `/booking/${createdBookingId}`;
+        createdBookingId = undefined;
+
+        cy.request({
+            method: 'DELETE',
+            url,
+            headers: {
+                Cookie: `token=${authToken}`,
+            },
+            failOnStatusCode: false,
+        });
+
+        cy.request({
+            method: 'GET',
+            url,
+            failOnStatusCode: false,
+        }).then((response) => {
+            expect(response.status).to.eq(404);
+        });
+    });
+
     it('[GET] Returns the list of existing reservations', () => {
         cy.api('/booking').then((response) => {
             expect(response.status).to.eq(200);
@@ -27,7 +51,6 @@ describe('Booking API | Reservation management', () => {
     });
 
     it('[POST] Creates a new reservation successfully', () => {
-        createdBookingId = undefined;
         const bookingData = generateBookingData();
         const body = {
             firstname: bookingData.firstName,
