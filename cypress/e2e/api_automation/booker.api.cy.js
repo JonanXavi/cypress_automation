@@ -1,11 +1,12 @@
 /// <reference types="Cypress" />
 import * as allure from 'allure-js-commons';
 import { getAuthToken } from '../../utils/auth.api';
+import { createBooking } from '../../utils/booking.api';
 import { generateBookingData } from '../../utils/testdata';
 
 describe('Booking API | Reservation management', () => {
     let authToken;
-    let createdBookingId = undefined;
+    let createdBookingId;
 
     beforeEach(() => {
         allure.owner('Jonathan Fernández');
@@ -22,6 +23,7 @@ describe('Booking API | Reservation management', () => {
         if (!Number.isSafeInteger(createdBookingId)) return;
 
         const url = `/booking/${createdBookingId}`;
+        createdBookingId = undefined;
 
         cy.request({
             method: 'DELETE',
@@ -50,30 +52,10 @@ describe('Booking API | Reservation management', () => {
     });
 
     it('[POST] Creates a new reservation successfully', () => {
-        const bookingData = generateBookingData();
-        const body = {
-            firstname: bookingData.firstName,
-            lastname: bookingData.lastName,
-            totalprice: bookingData.totalPrice,
-            depositpaid: bookingData.depositPaid,
-            bookingdates: {
-                checkin: bookingData.bookingDates.checkin,
-                checkout: bookingData.bookingDates.checkout,
-            },
-            additionalneeds: bookingData.additionalNeeds,
-        };
-
-        cy.api({
-            method: 'POST',
-            url: '/booking',
-            body,
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        }).then((response) => {
-            createdBookingId = response.body?.bookingid;
+        createBooking().then(({ bookingId, body, response }) => {
+            createdBookingId = bookingId;
             expect(response.status).to.eq(200);
-            expect(createdBookingId).to.be.a('number');
+            expect(bookingId).to.be.a('number');
             expect(response.body.booking).to.deep.equal(body);
         });
     });
