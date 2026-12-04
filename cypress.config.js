@@ -4,6 +4,8 @@ const { allureCypress } = require('allure-cypress/reporter');
 const dotenv = require('dotenv');
 const path = require('node:path');
 const { release, platform, version } = require('node:os');
+const { resolveSelection } = require('./cypress/config/selection.cjs');
+const { resolveProfileSettings } = require('./cypress/config/profile.cjs');
 
 module.exports = defineConfig({
     pageLoadTimeout: 60 * 1000,
@@ -15,12 +17,11 @@ module.exports = defineConfig({
     screenshotOnRunFailure: true,
     retries: { runMode: 1, openMode: 1 },
     e2e: {
-        specPattern: 'cypress/e2e/**/*.cy.{js,ts}',
         setupNodeEvents(on, config) {
-            const envFile = config.env.version || config.env.type || 'dev';
-            const envPath = path.resolve(__dirname, `.env.${envFile}`);
-
-            dotenv.config({ path: envPath });
+            const selection = resolveSelection(config.env);
+            const envPath = path.resolve(__dirname, `.env.${selection.profile}`);
+            const profileValues = fs.existsSync(envPath) ? dotenv.parse(fs.readFileSync(envPath)) : process.env;
+            const { baseUrl, username, password } = resolveProfileSettings(selection, profileValues);
 
             allureCypress(on, config, {
                 resultsDir: 'allure-results',
@@ -44,23 +45,14 @@ module.exports = defineConfig({
 
             config.env = {
                 ...config.env,
-                BASE_URL: process.env.BASE_URL,
-                TYPE: process.env.TYPE,
-                USER: process.env.USER,
-                PASSWORD: process.env.PASSWORD,
+                BASE_URL: baseUrl,
+                TYPE: selection.suite,
+                USER: username,
+                PASSWORD: password,
             };
 
-            config.baseUrl = process.env.BASE_URL;
-
-            const testType = process.env.TYPE;
-
-            if (testType === 'ui') {
-                config.specPattern = 'cypress/e2e/ui_automation/**/*.cy.{js,ts}';
-            }
-
-            if (testType === 'api') {
-                config.specPattern = 'cypress/e2e/api_automation/**/*.cy.{js,ts}';
-            }
+            config.baseUrl = baseUrl;
+            config.specPattern = `cypress/e2e/${selection.suite}_automation/**/*.cy.{js,ts}`;
 
             return config;
         },

@@ -100,24 +100,22 @@ npm install
 
 ## 🌎 Environment Configuration
 
-Create the corresponding `.env` file in the root directory.
+Create `.env.dev` for the UI suite or `.env.api` for the API suite in the project root. Use the matching keys from `.env.example` and set `BASE_URL` to the target service's HTTP or HTTPS URL.
 
 Example of `.env.api`:
 
 ```ini
 BASE_URL=https://restful-booker.herokuapp.com
-TYPE=api
-USER=admin
-PASSWORD=password123
+API_USER=admin
+API_PASSWORD=password123
 ```
 
 Example of `.env.dev`:
 
 ```ini
 BASE_URL=https://www.saucedemo.com/
-TYPE=ui
-USER=standard_user
-PASSWORD=secret_sauce
+UI_USER=standard_user
+UI_PASSWORD=secret_sauce
 ```
 
 ---
@@ -139,6 +137,8 @@ PASSWORD=secret_sauce
 ---
 
 ## 🚀 Running Tests
+
+The npm commands select `ui/dev` or `api/api` automatically. When invoking Cypress directly, provide both options, for example `npx cypress run --env suite=api,profile=api`.
 
 ### Run UI Tests - Headed
 
@@ -168,7 +168,7 @@ npm run test:api
 
 ## 🐳 Docker Execution
 
-Run tests in a fully isolated environment:
+Docker Compose loads `.env.dev` for `tests-ui` and `.env.api` for `tests-api`.
 
 ### Build Docker Image
 
