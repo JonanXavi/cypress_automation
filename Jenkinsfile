@@ -8,15 +8,12 @@ pipeline {
     }
 
     environment {
-        TYPE1 = "ui"
-        TYPE2 = "api"
-
         BASE_URL = credentials('BASE_URL_DEV')
         BASE_URL_API = credentials('API_URL')
-        USER = credentials('USER_DEV')
-        USER_API = credentials('USER_API')
-        PASSWORD = credentials('PASSWORD_DEV')
-        PASSWORD_API = credentials('PASSWORD_API')
+        UI_USER = credentials('USER_DEV')
+        API_USER = credentials('USER_API')
+        UI_PASSWORD = credentials('PASSWORD_DEV')
+        API_PASSWORD = credentials('PASSWORD_API')
 
         GIT_TOKEN = credentials('GITHUB_TOKEN')
         REPO_URL = "github.com/JonanXavi/cypress_automation.git"
@@ -33,9 +30,8 @@ pipeline {
             steps {
                 bat '''
                 echo BASE_URL=%BASE_URL% > .env.dev
-                echo TYPE=%TYPE1% >> .env.dev
-                echo USER=%USER% >> .env.dev
-                echo PASSWORD=%PASSWORD% >> .env.dev
+                echo UI_USER=%UI_USER% >> .env.dev
+                echo UI_PASSWORD=%UI_PASSWORD% >> .env.dev
 
                 docker compose run --rm tests-ui
                 '''
@@ -46,9 +42,8 @@ pipeline {
             steps {
                 bat '''
                 echo BASE_URL=%BASE_URL_API% > .env.api
-                echo TYPE=%TYPE2% >> .env.api
-                echo USER=%USER_API% >> .env.api
-                echo PASSWORD=%PASSWORD_API% >> .env.api
+                echo API_USER=%API_USER% >> .env.api
+                echo API_PASSWORD=%API_PASSWORD% >> .env.api
 
                 docker compose run --rm tests-api
                 '''
