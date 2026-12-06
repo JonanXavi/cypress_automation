@@ -29,7 +29,7 @@ describe('Cart | Shopping cart functionality', () => {
         });
 
         cy.step('Validate that the cart badge displays the correct number of items');
-        productListPage.locators.shoppingCartBadge().should('contain', productsNumber);
+        productListPage.locators.shoppingCartBadge().should('have.text', String(productsNumber));
     });
 
     it('Allows users to add products to the cart from the Product Detail Page (PDP)', function () {
