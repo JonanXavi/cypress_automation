@@ -33,7 +33,7 @@
         "allure-commandline": "^2.38.1",
         "allure-cypress": "^3.6.0",
         "allure-js-commons": "^3.6.0",
-        "cypress": "^15.9.0",
+        "cypress": "16.5.0",
         "cypress-plugin-api": "^2.11.2",
         "cypress-plugin-steps": "^1.2.1",
         "eslint": "^9.38.0",
