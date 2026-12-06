@@ -2,6 +2,7 @@
 import productListPage from '../../pages/product/plp-page';
 import productDetailPage from '../../pages/product/pdp-page';
 import * as allure from 'allure-js-commons';
+import { assertElementTexts } from '../../utils/assertions';
 
 describe('Products | Product listing and detail pages', () => {
     beforeEach(function () {
@@ -26,18 +27,18 @@ describe('Products | Product listing and detail pages', () => {
         const productsPrices = this.products.map((p) => p.price);
 
         cy.step('Validate that all product names are displayed correctly');
-        productListPage.getProductsNames().then((actualProductsNames) => {
-            expect(actualProductsNames).to.deep.equal(productsNames);
+        assertElementTexts(productListPage.locators.productName(), (actualTexts) => {
+            expect(actualTexts, 'Product names').to.deep.equal(productsNames);
         });
 
         cy.step('Validate that all product descriptions are displayed correctly');
-        productListPage.getProductsDescriptions().then((actualProductsDetails) => {
-            expect(actualProductsDetails).to.deep.equal(productsDetails);
+        assertElementTexts(productListPage.locators.productDetail(), (actualTexts) => {
+            expect(actualTexts, 'Product descriptions').to.deep.equal(productsDetails);
         });
 
         cy.step('Validate that all product prices are displayed correctly');
-        productListPage.getProductsPrices().then((actualProductsPrices) => {
-            expect(actualProductsPrices).to.deep.equal(productsPrices);
+        assertElementTexts(productListPage.locators.productPrice(), (actualTexts) => {
+            expect(actualTexts, 'Product prices').to.deep.equal(productsPrices);
         });
     });
 

@@ -3,7 +3,7 @@ import productListPage from '../../pages/product/plp-page';
 import productDetailPage from '../../pages/product/pdp-page';
 import cartPage from '../../pages/cart/cart-page';
 import * as allure from 'allure-js-commons';
-import { assertText } from '../../utils/assertions';
+import { assertElementTexts } from '../../utils/assertions';
 
 describe('Cart | Shopping cart functionality', () => {
     beforeEach(function () {
@@ -29,7 +29,7 @@ describe('Cart | Shopping cart functionality', () => {
         });
 
         cy.step('Validate that the cart badge displays the correct number of items');
-        assertText(() => productListPage.locators.shoppingCartBadge(), productsNumber);
+        productListPage.locators.shoppingCartBadge().should('have.text', String(productsNumber));
     });
 
     it('Allows users to add products to the cart from the Product Detail Page (PDP)', function () {
@@ -49,8 +49,8 @@ describe('Cart | Shopping cart functionality', () => {
         productListPage.clickOnTheShoppingCart();
 
         cy.step('Validate that all selected products are listed in the cart');
-        cartPage.getProductNames().then((actualProductNames) => {
-            expect(actualProductNames).to.have.members(expectedNames);
+        assertElementTexts(cartPage.locators.productNames(), (actualProductNames) => {
+            expect(actualProductNames, 'Cart product names').to.have.members(expectedNames);
         });
     });
 
