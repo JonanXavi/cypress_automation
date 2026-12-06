@@ -6,6 +6,7 @@ const path = require('node:path');
 const { release, platform, version } = require('node:os');
 const { resolveSelection } = require('./cypress/config/selection.cjs');
 const { resolveProfileSettings } = require('./cypress/config/profile.cjs');
+const { authenticateApi } = require('./cypress/config/api-auth.cjs');
 
 module.exports = defineConfig({
     pageLoadTimeout: 60 * 1000,
@@ -44,12 +45,15 @@ module.exports = defineConfig({
                 }
             });
 
+            if (selection.suite === 'api') {
+                on('task', { authenticateApi: () => authenticateApi({ baseUrl, username, password }) });
+            }
+
             config.env = {
                 ...config.env,
                 BASE_URL: baseUrl,
                 TYPE: selection.suite,
-                USER: username,
-                PASSWORD: password,
+                ...(selection.suite === 'ui' && { USER: username, PASSWORD: password }),
             };
 
             config.baseUrl = baseUrl;
