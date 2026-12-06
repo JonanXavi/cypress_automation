@@ -18,7 +18,6 @@ module.exports = defineConfig({
     screenshotOnRunFailure: true,
     retries: { runMode: 1, openMode: 1 },
     expose: {
-        // The API plugin falls back to Cypress.env() when these options are absent.
         hideCredentials: false,
         requestMode: false,
         snapshotOnly: false,
@@ -33,6 +32,7 @@ module.exports = defineConfig({
             const registerAllureEvent = (event, handler) => {
                 if (event !== 'after:spec') on(event, handler);
             };
+
             const allureReporter = allureCypress(registerAllureEvent, config, {
                 resultsDir: 'allure-results',
                 environmentInfo: {
