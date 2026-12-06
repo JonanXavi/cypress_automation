@@ -190,13 +190,19 @@ docker compose run --rm tests-api
 ### Generate Allure report
 
 ```bash
-docker compose run --rm report
+npm run docker:report
 ```
 
 ### Allure server
 
 ```bash
-docker compose up serve
+npm run docker:server
+```
+
+### Stop Allure server
+
+```bash
+npm run docker:down
 ```
 
 ### One Command Execution

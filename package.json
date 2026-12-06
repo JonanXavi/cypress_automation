@@ -1,6 +1,6 @@
 {
     "name": "cypress_project",
-    "version": "2.1.0",
+    "version": "2.5.0",
     "description": "Web automation project with Cypress",
     "main": "index.js",
     "scripts": {
@@ -13,12 +13,12 @@
         "test:api": "cypress run --browser chrome --env suite=api,profile=api",
         "test:report": "allure generate ./allure-results",
         "report:open": "allure open allure-report",
-        "docker:build": "docker build -t cypress-automation .",
+        "docker:build": "docker compose build",
         "docker:tests": "docker compose run --rm tests-ui && docker compose run --rm tests-api",
         "docker:report": "docker compose run --rm report",
-        "docker:serve": "docker compose up -d serve",
+        "docker:server": "docker compose up -d serve",
         "docker:down": "docker compose down",
-        "docker:execution": "npm run docker:down && npm run docker:tests && npm run docker:report && npm run docker:serve"
+        "docker:execution": "npm run docker:down && npm run docker:build && npm run docker:tests && npm run docker:report && npm run docker:server"
     },
     "keywords": [
         "cypress",
