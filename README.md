@@ -69,8 +69,6 @@ The framework follows a modular and scalable architecture:
 
 - [Node.js](https://nodejs.org/) (24.x, or 26 and later)
 - [npm](https://www.npmjs.com/) or [yarn](https://yarnpkg.com/)
-- [allure-commandline](https://www.npmjs.com/package/allure-commandline)
-- [Java JDK 21+](https://adoptium.net/) (for Allure reports)
 - [Google Chrome](https://www.google.com/chrome/) (for local scripts that select Chrome)
 - [Docker](https://www.docker.com/products/docker-desktop/) (recommended)
 - [Jenkins](https://www.jenkins.io/download/) (optional for CI/CD demo)
