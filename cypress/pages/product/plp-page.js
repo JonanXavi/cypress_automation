@@ -29,24 +29,6 @@ class ProductListPage {
     addProductToCartFromPLP(product) {
         this.locators.productDescription(product.name).find('button.btn_inventory').click();
     }
-
-    getProductsNames() {
-        return this.locators.productName().then(($els) => {
-            return [...$els].map((el) => el.innerText.trim());
-        });
-    }
-
-    getProductsDescriptions() {
-        return this.locators.productDetail().then(($els) => {
-            return [...$els].map((el) => el.innerText.trim());
-        });
-    }
-
-    getProductsPrices() {
-        return this.locators.productPrice().then(($els) => {
-            return [...$els].map((el) => el.innerText.trim());
-        });
-    }
 }
 
 module.exports = new ProductListPage();
