@@ -17,6 +17,11 @@ module.exports = defineConfig({
     videoCompression: 32,
     screenshotOnRunFailure: true,
     retries: { runMode: 1, openMode: 1 },
+    expose: {
+        hideCredentials: false,
+        requestMode: false,
+        snapshotOnly: false,
+    },
     e2e: {
         setupNodeEvents(on, config) {
             const selection = resolveSelection(config.env);
@@ -24,7 +29,11 @@ module.exports = defineConfig({
             const profileValues = fs.existsSync(envPath) ? dotenv.parse(fs.readFileSync(envPath)) : process.env;
             const { baseUrl, username, password } = resolveProfileSettings(selection, profileValues);
 
-            const allureReporter = allureCypress(on, config, {
+            const registerAllureEvent = (event, handler) => {
+                if (event !== 'after:spec') on(event, handler);
+            };
+
+            const allureReporter = allureCypress(registerAllureEvent, config, {
                 resultsDir: 'allure-results',
                 environmentInfo: {
                     os_platform: platform(),
