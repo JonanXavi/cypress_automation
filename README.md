@@ -1,5 +1,5 @@
-![Node.js](https://img.shields.io/badge/Node.js-22.21.0-339933?logo=node.js&logoColor=white)
-![Cypress](https://img.shields.io/badge/Cypress-15.9.0-brightgreen?logo=cypress)
+![Node.js](https://img.shields.io/badge/Node.js-24.23.0-339933?logo=node.js&logoColor=white)
+![Cypress](https://img.shields.io/badge/Cypress-16.5.0-brightgreen?logo=cypress)
 ![Jenkins](https://img.shields.io/badge/Jenkins-CI-blue?logo=jenkins)
 ![Docker](https://img.shields.io/badge/Docker-Enabled-blue?logo=docker)
 ![Allure](https://img.shields.io/badge/Allure-Reporting-orange)
@@ -67,10 +67,11 @@ The framework follows a modular and scalable architecture:
 
 ## 📋 Requirements
 
-- [Node.js](https://nodejs.org/) (version 22 or higher)
+- [Node.js](https://nodejs.org/) (24.x, or 26 and later)
 - [npm](https://www.npmjs.com/) or [yarn](https://yarnpkg.com/)
 - [allure-commandline](https://www.npmjs.com/package/allure-commandline)
 - [Java JDK 21+](https://adoptium.net/) (for Allure reports)
+- [Google Chrome](https://www.google.com/chrome/) (for local scripts that select Chrome)
 - [Docker](https://www.docker.com/products/docker-desktop/) (recommended)
 - [Jenkins](https://www.jenkins.io/download/) (optional for CI/CD demo)
 
@@ -138,7 +139,7 @@ UI_PASSWORD=secret_sauce
 
 ## 🚀 Running Tests
 
-The npm commands select `ui/dev` or `api/api` automatically. When invoking Cypress directly, provide both options, for example `npx cypress run --env suite=api,profile=api`.
+The npm commands select `ui/dev` or `api/api` automatically. Both headless scripts use Chrome.
 
 ### Run UI Tests - Headed
 
@@ -168,12 +169,12 @@ npm run test:api
 
 ## 🐳 Docker Execution
 
-Docker Compose loads `.env.dev` for `tests-ui` and `.env.api` for `tests-api`.
+Docker Compose runs both suites in Chrome headless. It loads `.env.dev` for `tests-ui` and `.env.api` for `tests-api`.
 
-### Build Docker Image
+### Build the Docker image and verify the versions
 
 ```bash
-docker build -t cypress-automation .
+npm run docker:build
 ```
 
 ### Run UI tests

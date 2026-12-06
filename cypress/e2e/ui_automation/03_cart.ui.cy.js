@@ -8,7 +8,7 @@ import { assertText } from '../../utils/assertions';
 describe('Cart | Shopping cart functionality', () => {
     beforeEach(function () {
         cy.intercept({ resourceType: /xhr|new url|fetch/ }, { log: false });
-        cy.login(Cypress.env('USER'), Cypress.env('PASSWORD'));
+        cy.login();
         cy.fixture('products').then((products) => {
             this.products = products;
         });

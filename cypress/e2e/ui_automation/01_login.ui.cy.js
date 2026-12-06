@@ -7,7 +7,7 @@ import { assertText } from '../../utils/assertions';
 
 describe('Login | User authentication flow', () => {
     beforeEach(function () {
-        cy.visit(Cypress.env('BASE_URL'));
+        cy.visit(Cypress.config('baseUrl'));
         cy.intercept({ resourceType: /xhr|new url|fetch/ }, { log: false });
         cy.fixture('users').then((users) => {
             this.users = users;
