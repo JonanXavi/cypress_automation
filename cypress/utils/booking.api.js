@@ -38,15 +38,7 @@ export function updateBooking(bookingId, originalBooking, authToken) {
     };
 
     return cy
-        .api({
-            method: 'PATCH',
-            url: `/booking/${bookingId}`,
-            body: changes,
-            headers: {
-                'Content-Type': 'application/json',
-                Cookie: `token=${authToken}`,
-            },
-        })
+        .task('requestAuthenticatedBooking', { method: 'PATCH', bookingId, body: changes, authToken }, { log: false })
         .then((response) => ({ response, changes, expectedBooking: { ...originalBooking, ...changes } }));
 }
 
@@ -55,12 +47,5 @@ export function getBooking(bookingId) {
 }
 
 export function deleteBooking(bookingId, authToken) {
-    return cy.request({
-        method: 'DELETE',
-        url: `/booking/${bookingId}`,
-        headers: {
-            Cookie: `token=${authToken}`,
-        },
-        failOnStatusCode: false,
-    });
+    return cy.task('requestAuthenticatedBooking', { method: 'DELETE', bookingId, authToken }, { log: false });
 }

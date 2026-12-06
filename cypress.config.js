@@ -6,6 +6,7 @@ const path = require('node:path');
 const { release, platform, version } = require('node:os');
 const { resolveSelection } = require('./cypress/config/selection.cjs');
 const { resolveProfileSettings } = require('./cypress/config/profile.cjs');
+const { createApiTasks } = require('./cypress/config/api-auth.cjs');
 
 module.exports = defineConfig({
     pageLoadTimeout: 60 * 1000,
@@ -23,7 +24,7 @@ module.exports = defineConfig({
             const profileValues = fs.existsSync(envPath) ? dotenv.parse(fs.readFileSync(envPath)) : process.env;
             const { baseUrl, username, password } = resolveProfileSettings(selection, profileValues);
 
-            allureCypress(on, config, {
+            const allureReporter = allureCypress(on, config, {
                 resultsDir: 'allure-results',
                 environmentInfo: {
                     os_platform: platform(),
@@ -34,21 +35,25 @@ module.exports = defineConfig({
             });
 
             on('after:spec', (spec, results) => {
-                if (results?.video && fs.existsSync(results.video)) {
-                    const hasFailures = results.tests.some((test) => test.attempts.some((attempt) => attempt.state === 'failed'));
+                const video = results?.video;
+                const removeVideo = video && !results.tests.some((test) => test.attempts.some((attempt) => attempt.state === 'failed'));
 
-                    if (!hasFailures) {
-                        fs.unlinkSync(results.video);
-                    }
+                allureReporter.onAfterSpec(spec, removeVideo ? { ...results, video: undefined } : results);
+
+                if (removeVideo && fs.existsSync(video)) {
+                    fs.unlinkSync(video);
                 }
             });
+
+            if (selection.suite === 'api') {
+                on('task', createApiTasks({ baseUrl, username, password }));
+            }
 
             config.env = {
                 ...config.env,
                 BASE_URL: baseUrl,
                 TYPE: selection.suite,
-                USER: username,
-                PASSWORD: password,
+                ...(selection.suite === 'ui' && { USER: username, PASSWORD: password }),
             };
 
             config.baseUrl = baseUrl;
