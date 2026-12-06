@@ -1,14 +1,14 @@
 class AuthPage {
     locators = {
         logo: () => cy.get('div[class="login_logo"]'),
-        usernameInput: () => cy.get('input[id="user-name"]'),
-        passwordInput: () => cy.get('input[id="password"]'),
+        usernameInput: () => cy.get('input[id="user-name"]', { log: false }),
+        passwordInput: () => cy.get('input[id="password"]', { log: false }),
         errorMessage: () => cy.get('h3[data-test="error"]'),
         loginButton: () => cy.get('input[id="login-button"]'),
     };
 
     typeUsername(username) {
-        this.locators.usernameInput().type(username, { log: false });
+        this.locators.usernameInput().invoke({ log: false }, 'attr', 'type', 'password').type(username, { log: false });
     }
 
     typePassword(password) {
