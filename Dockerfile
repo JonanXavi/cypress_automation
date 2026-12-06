@@ -1,12 +1,5 @@
 # Use Cypress base image
-FROM cypress/browsers:node-22.21.0-chrome-141.0.7390.107-1-ff-144.0-edge-141.0.3537.92-1
-
-# Install Java 21
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-    openjdk-21-jre \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+FROM cypress/browsers:node-24.22.1-chrome-156.0.8078.73-1-ff-159.0-edge-156.0.4314.50-1
 
 # Set working directory
 WORKDIR /app
@@ -16,7 +9,7 @@ COPY package*.json ./
 COPY cypress.config.js ./
 
 # Install dependencies
-RUN npm ci && npm install -g allure-commandline
+RUN npm ci
 
 # Copy other project files
 COPY . .
