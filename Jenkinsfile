@@ -8,13 +8,6 @@ pipeline {
     }
 
     environment {
-        BASE_URL = credentials('BASE_URL_DEV')
-        BASE_URL_API = credentials('API_URL')
-        UI_USER = credentials('USER_DEV')
-        API_USER = credentials('USER_API')
-        UI_PASSWORD = credentials('PASSWORD_DEV')
-        API_PASSWORD = credentials('PASSWORD_API')
-
         GIT_TOKEN = credentials('GITHUB_TOKEN')
         REPO_URL = "github.com/JonanXavi/cypress_automation.git"
     }
@@ -22,56 +15,60 @@ pipeline {
     stages {
         stage('Build Test Environment') {
             steps {
-                bat 'docker compose build --pull'
+                sh 'docker compose build --pull'
             }
         }
 
         stage('Execute Cypress UI Tests') {
             steps {
-                bat '''
-                echo BASE_URL=%BASE_URL% > .env.dev
-                echo UI_USER=%UI_USER% >> .env.dev
-                echo UI_PASSWORD=%UI_PASSWORD% >> .env.dev
-
-                docker compose run --rm tests-ui
-                '''
+                withCredentials([
+                    file(credentialsId: 'cypress-ui-dev', variable: 'ENV_DEV_FILE')
+                ]) {
+                    sh '''
+                    set +x
+                    cp "$ENV_DEV_FILE" .env.dev
+                    docker compose run --rm tests-ui
+                    '''
+                }
             }
         }
 
         stage('Execute Cypress API Tests') {
             steps {
-                bat '''
-                echo BASE_URL=%BASE_URL_API% > .env.api
-                echo API_USER=%API_USER% >> .env.api
-                echo API_PASSWORD=%API_PASSWORD% >> .env.api
-
-                docker compose run --rm tests-api
-                '''
+                withCredentials([
+                    file(credentialsId: 'cypress-api-dev', variable: 'ENV_API_FILE')
+                ]) {
+                    sh '''
+                    set +x
+                    cp "$ENV_API_FILE" .env.api
+                    docker compose run --rm tests-api
+                    '''
+                }
             }
         }
 
         stage('Generate Allure Test Report') {
             steps {
-                bat 'docker compose run --rm report'
+                sh 'docker compose run --rm report'
             }
         }
 
         stage('Publish Report to GitHub Pages') {
             steps {
-                bat '''
+                sh '''
+                set +x
                 git config user.email "jenkins@ci.com"
                 git config user.name "jenkins"
 
                 git worktree add allure-gh-pages gh-pages || git worktree add allure-gh-pages -b gh-pages
 
-                rmdir /S /Q allure-gh-pages\\* 2>nul
+                find allure-gh-pages -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
 
-                xcopy allure-report\\* allure-gh-pages /E /I /Y
+                cp -a allure-report/. allure-gh-pages/
 
-                cd allure-gh-pages
-                git add .
-                git commit -m "Allure Report - Build #%BUILD_NUMBER% - %DATE% %TIME%" || echo No changes to commit
-                git push https://%GIT_TOKEN%@%REPO_URL% gh-pages
+                git -C allure-gh-pages add .
+                git -C allure-gh-pages commit -m "Allure Report - Build #${BUILD_NUMBER} - $(date)" || echo "No changes to commit"
+                git -C allure-gh-pages push "https://x-access-token:${GIT_TOKEN}@${REPO_URL}" gh-pages
                 '''
             }
         }
@@ -86,7 +83,7 @@ pipeline {
 
             archiveArtifacts artifacts: 'cypress/screenshots/**,cypress/videos/**,allure-report/**', allowEmptyArchive: true
 
-            bat 'docker compose down'
+            sh 'docker compose down'
 
             cleanWs()
         }
